@@ -101,6 +101,7 @@ function onSubToggle(item: MenuItem, event: MouseEvent): void {
           editing: editing,
           'has-subs': hasSubs,
         }]"
+        :style="{ '--done-color': catColor }"
         @click="onCardClick"
         @pointerdown="onHoldDown"
         @pointerup="hold.onPointerUp"
