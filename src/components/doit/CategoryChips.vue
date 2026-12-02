@@ -110,7 +110,11 @@ function doDelete(): void {
               :title="`右键编辑或删除分类「${c.name}」`"
               @click="select(c.name)"
             >
-              <span v-if="tasks.filter !== c.name" class="cat-dot" :style="{ background: catColor(c) }" />
+              <!-- 圆点始终渲染：选中态变白色（而不是隐藏），避免胶囊宽度来回跳动 -->
+              <span
+                class="cat-dot"
+                :style="{ background: tasks.filter === c.name ? '#fff' : catColor(c) }"
+              />
               {{ c.name }}
               <span
                 class="chip-count"
