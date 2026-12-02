@@ -7,7 +7,6 @@ import {
 import type { CheckUpdateResult } from '@/services/update'
 import UiSwitch from '@/components/ui/UiSwitch.vue'
 import Icon from '@/components/ui/Icon.vue'
-import { PROG_COLORS } from '@/constants/tokens'
 import { useSettingsStore } from '@/stores/settings'
 import { useSyncStore } from '@/stores/sync'
 import { useUIStore } from '@/stores/ui'
@@ -62,7 +61,6 @@ async function clearSecret(): Promise<void> {
 
 function theme(t: ThemeName): void { void settings.setTheme(t) }
 function skin(s: SkinName): void { void settings.setSkin(s) }
-function color(v: string): void { void settings.setProgressColor(v) }
 function toggleEnabled(v: boolean): void {
   void settings.patch({ webdav: { ...settings.webdav, enabled: v } })
 }
@@ -183,17 +181,7 @@ function openReleases(): void {
           <button :class="{ on: settings.settings.skin === 'soft' }" @click="skin('soft')">柔和</button>
         </div>
       </div>
-      <div class="field">
-        <label>完成进度风格</label>
-        <div class="swatch-row">
-          <button
-            v-for="c in PROG_COLORS" :key="c.value"
-            class="swatch" :class="{ on: settings.settings.progressColor === c.value }"
-            :title="c.name" :style="{ background: c.value, '--swatch-color': c.value }"
-            @click="color(c.value)"
-          />
-        </div>
-      </div>
+      <!-- 完成进度色已取消：对勾 / 进度填充 / 子任务进度环统一跟随「当前选中分类」的颜色 -->
     </div>
 
     <div class="set-section">

@@ -104,16 +104,20 @@ describe('SettingsPanel 凭据安全', () => {  beforeEach(() => {
 })
 
 describe('主题变量写入', () => {
-  it('setTheme / setSkin / setProgressColor 同步写入 html 与 body 的 data 属性和 --done-anim', async () => {
+  it('setTheme / setSkin 同步写入 html 与 body 的 data 属性', async () => {
     setActivePinia(createPinia())
     const settings = useSettingsStore()
     await settings.setTheme('dark')
     await settings.setSkin('soft')
-    await settings.setProgressColor('#E5688A')
     for (const el of [document.documentElement, document.body]) {
       expect(el.getAttribute('data-theme')).toBe('dark')
       expect(el.getAttribute('data-skin')).toBe('soft')
-      expect(el.style.getPropertyValue('--done-anim')).toBe('#E5688A')
     }
+  })
+
+  it('设置页不再暴露「完成进度风格」色板（改为跟随当前分类颜色）', () => {
+    const { wrapper } = mountPanel(false)
+    expect(wrapper.text()).not.toContain('完成进度风格')
+    expect(wrapper.findAll('.swatch')).toHaveLength(0)
   })
 })

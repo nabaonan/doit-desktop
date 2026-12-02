@@ -1,13 +1,5 @@
 import type { AppSettings, Priority } from '@/domain/types'
 
-export const PROG_COLORS = [
-  { name: '薄荷绿', value: '#3FBB9C' },
-  { name: '海蓝', value: '#4A90D9' },
-  { name: '暖橙', value: '#F2A65A' },
-  { name: '紫罗兰', value: '#9B6DD6' },
-  { name: '玫红', value: '#E5688A' },
-] as const
-
 /**
  * 优先级元数据 —— 以手机端（doit-apk）为准：
  * 0 不设 / 1 低 / 2 普通 / 3 高 / 4 紧急。数组索引 == value（PRIORITY_META[v] 直取，顺序勿动）。
@@ -30,7 +22,6 @@ export const PRIORITY_OPTIONS: Array<{ value: Priority; label: string; varName: 
 export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'light',
   skin: 'mint',
-  progressColor: PROG_COLORS[0].value,
   sortByPriority: false,
   webdav: {
     enabled: false,

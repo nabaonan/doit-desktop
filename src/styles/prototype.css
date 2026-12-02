@@ -161,9 +161,9 @@
     cursor:pointer;transition:.18s;background:var(--card);color:#fff}
   .check-dot .check-mark{width:15px;height:15px;display:block;pointer-events:none}
   .subtask .check-dot .check-mark{width:15px;height:15px}  /* 父/子勾选圈同尺寸：对勾也统一 15px */
-  .check-dot:hover{border-color:var(--mint);transform:scale(1.08)}
-  .check-dot:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
-  .check-dot.on{background:var(--done-anim);border-color:transparent}
+  .check-dot:hover{border-color:var(--done-color,var(--mint));transform:scale(1.08)}
+  .check-dot:focus-visible{outline:2px solid var(--done-color,var(--mint));outline-offset:2px}
+  .check-dot.on{background:var(--done-color,var(--mint));border-color:transparent}
   /* 含子任务的父任务：勾选圈只读，完成态由子任务推导，不接受直接完成。
      未完成态虚线圈用 SVG stroke-dasharray 绘制（.dash-circle），CSS 边框置透明；
      这样跨平台（WebKit/Blink）虚线均匀一致，不会出现稀疏长弧。 */
@@ -221,9 +221,9 @@
   .ring-pct{font-size:11px;font-weight:800;color:var(--ink-3);letter-spacing:.02em;white-space:nowrap}
   /* 完成进度填充层（长按卡片 / 点击圆圈） */
   .pfill{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:0}
-  /* 完成进度条：仅「长按卡片」时由 JS 从 0→100% 推进；颜色取 --done-anim（设置页写入），走满才完成，中途松手回退 */
-  .pfill>i{position:absolute;left:0;top:0;height:100%;width:0;background:var(--done-anim);opacity:.2;
-    box-shadow:0 0 22px color-mix(in srgb,var(--done-anim) 70%,transparent)}
+  /* 完成进度条：仅「长按卡片」时由 JS 从 0→100% 推进；颜色取 --done-color（跟随当前分类），走满才完成，中途松手回退 */
+  .pfill>i{position:absolute;left:0;top:0;height:100%;width:0;background:var(--done-color,var(--mint));opacity:.2;
+    box-shadow:0 0 22px color-mix(in srgb,var(--done-color,var(--mint)) 70%,transparent)}
   .task-row{position:relative;z-index:1}
   .check-dot.ce{animation:ce .5s cubic-bezier(.34,1.56,.64,1) both}
   @keyframes ce{0%{transform:scale(1)}45%{transform:scale(1.24)}100%{transform:scale(1)}}

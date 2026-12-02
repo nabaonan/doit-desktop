@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref, shallowRef, type Ref } from 'vue'
-import { normalizeCategoryColor } from '@/domain/color'
+import { DEFAULT_CATEGORY_COLOR, normalizeCategoryColor } from '@/domain/color'
 import { startOfToday } from '@/domain/date'
 import { fromSnapshot, toSnapshot, validateSnapshot, emptySnapshot } from '@/domain/snapshot'
 import {
@@ -137,6 +137,16 @@ export const useTaskStore = defineStore('tasks', () => {
   const currentCategory = computed(() => (filter.value === 'all' ? visibleCategories.value[0]?.name ?? '' : filter.value))
   /** 供 UI 展示的分类：排除删除墓碑（墓碑仅存在于快照契约，用于跨端同步合并识别删除）。 */
   const visibleCategories = computed(() => categories.value.filter((c) => c.deletedAt === null))
+  /**
+   * 完成态主色（对勾圆圈、长按进度填充、子任务进度环统一使用）：
+   * 选中某个分类时跟随该分类颜色；「全部」或无匹配分类时回退薄荷绿。
+   * 设置页已移除「完成进度风格」色板，颜色只由当前分类决定。
+   */
+  const doneColor = computed(() => {
+    if (filter.value === 'all') return DEFAULT_CATEGORY_COLOR
+    const cat = visibleCategories.value.find((c) => c.name === filter.value)
+    return normalizeCategoryColor(cat?.color)
+  })
 
   function rebuildIndex(): void {
     // 用 root 响应式树里的代理节点填充索引：index 是 shallowRef，若存原始对象，
@@ -400,7 +410,7 @@ export const useTaskStore = defineStore('tasks', () => {
   return {
     snapshot, root, index, categories, visibleCategories, filter, collapsed, inlineEditFor, inlineSubFor,
     today, deviceId, revision, dirty, sortByPriority,
-    todayNodes, stats, visibleNodes, currentCategory,
+    todayNodes, stats, visibleNodes, currentCategory, doneColor,
     load, createTop, createSub, rename, setPriority, setCategory, toggleDone, remove, addCategories,
     setFilter, setSortByPriority, toggleSortByPriority, toggleCollapsed, markClean, refreshToday, resetToSeed, toSnapshotValue,
     categoryTaskCount, categoryOpenCount, removeCategory,

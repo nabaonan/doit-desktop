@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { invokeCommand } from '@/services/ipc'
-import { DEFAULT_SETTINGS, PROG_COLORS } from '@/constants/tokens'
+import { DEFAULT_SETTINGS } from '@/constants/tokens'
 import type { AppSettings, ThemeName, SkinName, WebDavConfig } from '@/domain/types'
 
 export const useSettingsStore = defineStore('settings', () => {
@@ -41,8 +41,6 @@ export const useSettingsStore = defineStore('settings', () => {
     for (const el of [html, body]) {
       el.setAttribute('data-theme', settings.value.theme)
       el.setAttribute('data-skin', settings.value.skin)
-      // 同时写入 html 与 body：body 上的 [data-theme=dark] 规则也定义了 --done-anim
-      el.style.setProperty('--done-anim', settings.value.progressColor)
     }
   }
 
@@ -52,10 +50,6 @@ export const useSettingsStore = defineStore('settings', () => {
 
   function setSkin(skin: SkinName): Promise<void> {
     return patch({ skin })
-  }
-
-  function setProgressColor(color: string): Promise<void> {
-    return patch({ progressColor: PROG_COLORS.some((c) => c.value === color) ? color : PROG_COLORS[0].value })
   }
 
   /** 凭据只经 IPC 传给 Rust 写系统钥匙串；配置里只保存 passwordRef。 */
@@ -86,6 +80,6 @@ export const useSettingsStore = defineStore('settings', () => {
 
   return {
     settings, webdavPassword, keyringAvailable, webdav,
-    load, patch, applyThemeVars, setTheme, setSkin, setProgressColor, saveWebdav, clearWebdavSecret,
+    load, patch, applyThemeVars, setTheme, setSkin, saveWebdav, clearWebdavSecret,
   }
 })

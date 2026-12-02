@@ -28,6 +28,13 @@ useShortcuts()
 const page = computed<PageId>(() => (route.name as PageId) ?? 'today')
 watch(page, (p) => ui.navigate(p), { immediate: true })
 
+// 完成态主色（对勾 / 进度填充 / 子任务环）跟随当前选中分类，写到 :root 供 CSS var 使用。
+watch(
+  () => tasks.doneColor,
+  (c) => document.documentElement.style.setProperty('--done-color', c),
+  { immediate: true },
+)
+
 async function bootstrap(): Promise<void> {
   await settings.load()
   const result = await invokeCommand<SnapshotV2>('load_snapshot')

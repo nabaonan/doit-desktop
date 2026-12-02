@@ -61,7 +61,6 @@ pub fn default_settings() -> Value {
     json!({
         "theme": "light",
         "skin": "mint",
-        "progressColor": "#3FBB9C",
         "webdav": {
             "enabled": false,
             "url": "",
