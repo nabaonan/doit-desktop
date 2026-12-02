@@ -184,7 +184,8 @@ export const useTaskStore = defineStore('tasks', () => {
     const check = validateSnapshot(input)
     // 历史数据里删子任务没重算父任务时会留下"子任务全完成、父任务未完成"的脏状态，
     // 载入与同步合并后统一自愈，避免父任务永远卡在未完成。
-    const safe = repairSnapshotTasks(check.ok ? input : emptySnapshot(), today.value).snapshot
+    const healed = repairSnapshotTasks(check.ok ? input : emptySnapshot(), today.value)
+    const safe = healed.snapshot
     const parsed = fromSnapshot(safe)
     root.value = parsed.root
     categories.value = parsed.categories
@@ -195,6 +196,9 @@ export const useTaskStore = defineStore('tasks', () => {
     inlineEditFor.value = null
     inlineSubFor.value = null
     rebuildIndex()
+    // 有自愈（父任务完成态 / 子任务分类对齐）时补一次落盘：否则修正只存在内存，
+    // 下一次同步会把脏分类推给手机端。dirty 仍为 false（本地已是正确数据）。
+    if (healed.changed > 0) scheduleSave(safe)
   }
 
   /** 统一写入链：改树 → toSnapshot → 防抖落盘 → dirty。组件不得直接改 Task 字段。 */
@@ -279,11 +283,26 @@ export const useTaskStore = defineStore('tasks', () => {
   }
 
   /** 只改当前顶级任务，不级联子任务。 */
+  /**
+   * 设置顶级任务的分类。子任务分类永远跟随父任务（子任务编辑不提供分类项），
+   * 所以这里必须递归同步全部子任务的 category，否则会出现「父任务蓝色、子任务默认绿」的错位，
+   * 且子任务分类会作为脏数据被写进快照同步到其它端。
+   */
   function setCategory(uid: string, name: string): void {
     const node = mutableNode(uid)
     if (!node || node.parentUid !== null) return
     node.category = name
     node.updatedAt = nowStamp()
+    const stamp = node.updatedAt
+    const walk = (kids: TaskNode[]) => {
+      for (const kid of kids) {
+        if (kid.deletedAt !== null) continue
+        kid.category = name
+        kid.updatedAt = stamp
+        walk(kid.subs ?? [])
+      }
+    }
+    walk(node.subs ?? [])
     root.value = [...root.value]
     touch()
   }

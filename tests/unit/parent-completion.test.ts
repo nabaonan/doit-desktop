@@ -91,3 +91,45 @@ describe('父任务完成态：删除子任务后自愈', () => {
     expect(store.dirty).toBe(false)
   })
 })
+
+describe('子任务分类永远跟随父任务', () => {
+  beforeEach(() => setActivePinia(createPinia()))
+
+  it('load 时把子任务的历史分类对齐到父任务（含空分类）', () => {
+    const store = useTaskStore()
+    store.load(s([
+      t('p', { category: '工作' }),
+      t('a', { parentUid: 'p', category: '' }),
+      t('b', { parentUid: 'p', category: '生活' }),
+      t('c', { parentUid: 'a', category: '' }),
+    ]))
+    const byUid = (uid: string) => store.snapshot.tasks.find((x) => x.uid === uid)!
+    expect(byUid('a').category).toBe('工作')
+    expect(byUid('b').category).toBe('工作')
+    expect(byUid('c').category).toBe('工作') // 沿祖先链对齐
+  })
+
+  it('setCategory 改父任务分类时递归同步全部子任务', () => {
+    const store = useTaskStore()
+    store.load(s([
+      t('p', { category: '工作' }),
+      t('a', { parentUid: 'p', category: '工作' }),
+      t('c', { parentUid: 'a', category: '工作' }),
+    ]))
+    store.setCategory('p', '生活')
+    const byUid = (uid: string) => store.snapshot.tasks.find((x) => x.uid === uid)!
+    expect(byUid('p').category).toBe('生活')
+    expect(byUid('a').category).toBe('生活')
+    expect(byUid('c').category).toBe('生活')
+  })
+
+  it('墓碑子任务不再被改写（避免无意义脏写）', () => {
+    const store = useTaskStore()
+    store.load(s([
+      t('p', { category: '工作' }),
+      t('gone', { parentUid: 'p', category: '工作', deletedAt: NOW }),
+    ]))
+    store.setCategory('p', '生活')
+    expect(store.snapshot.tasks.find((x) => x.uid === 'gone')!.category).not.toBe('生活')
+  })
+})

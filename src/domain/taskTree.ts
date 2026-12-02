@@ -98,6 +98,21 @@ export function repairSnapshotTasks(s: SnapshotV2, today = startOfToday(), now =
   }
   const patched = new Map<string, Task>()
   let changed = 0
+  /**
+   * 子任务分类永远跟随父任务（子任务编辑不提供分类项），但历史数据 / 早期 `setCategory`
+   * 存在「父任务改了分类、子任务还留在旧分类或空分类」的错位，会导致勾选色与分类标签对不上。
+   * 自顶向下把子任务分类对齐到父任务，并把状态与完成态一起归到同一轮修正里。
+   */
+  const syncCategory = (parent: Task): void => {
+    for (const kid of children.get(parent.uid) ?? []) {
+      if (kid.category !== parent.category) {
+        patched.set(kid.uid, { ...(patched.get(kid.uid) ?? kid), category: parent.category })
+        changed += 1
+      }
+      syncCategory({ ...kid, category: parent.category })
+    }
+  }
+  for (const t of s.tasks) if (!t.parentUid) syncCategory(t)
   const walk = (t: Task): void => {
     const kids = children.get(t.uid) ?? []
     for (const kid of kids) walk(kid)
@@ -105,10 +120,10 @@ export function repairSnapshotTasks(s: SnapshotV2, today = startOfToday(), now =
     // 用修完后的子任务状态判父任务，避免祖孙两级同时脏时只修一层。
     const all = kids.every((kid) => (patched.get(kid.uid) ?? kid).done)
     if (all && !t.done) {
-      patched.set(t.uid, { ...t, done: true, completedAt: today, updatedAt: Math.max(now, t.updatedAt) })
+      patched.set(t.uid, { ...(patched.get(t.uid) ?? t), done: true, completedAt: today, updatedAt: Math.max(now, t.updatedAt) })
       changed += 1
     } else if (!all && t.done) {
-      patched.set(t.uid, { ...t, done: false, completedAt: null, updatedAt: Math.max(now, t.updatedAt) })
+      patched.set(t.uid, { ...(patched.get(t.uid) ?? t), done: false, completedAt: null, updatedAt: Math.max(now, t.updatedAt) })
       changed += 1
     }
   }

@@ -43,7 +43,22 @@ const adding = computed(() => tasks.inlineSubFor === props.node.uid)
 /** 添加子任务时强制展开：否则折叠卡片的 .subtasks 是 display:none，输入框不可见（等价于“添加没反应”）。 */
 const expanded = computed(() => adding.value || (hasSubs.value && !tasks.collapsed[props.node.uid]))
 const ring = computed(() => subProgress(props.node))
-const cat = computed(() => tasks.categories.find((c) => c.name === props.node.category))
+/**
+ * 有效分类：子任务的分类永远跟随父任务（子任务编辑不提供分类项），
+ * 但历史数据里子任务 category 可能为空或与父任务不一致（早期未继承 / 父任务改分类未同步）。
+ * 这里对子任务向上溯源到最近的非空分类，保证勾选色与分类标签始终与父任务一致。
+ */
+const effectiveCategory = computed(() => {
+  if (!props.isSub) return props.node.category
+  let parent = props.node.parentUid ? tasks.index.get(props.node.parentUid) : undefined
+  let guard = 0
+  while (parent && guard++ < 32) {
+    if (parent.category) return parent.category
+    parent = parent.parentUid ? tasks.index.get(parent.parentUid) : undefined
+  }
+  return props.node.category
+})
+const cat = computed(() => tasks.categories.find((c) => c.name === effectiveCategory.value))
 // 兼容历史空色值：没有颜色的分类也要有可见的标签底色与圆点，不能退化成灰字
 const catColor = computed(() => normalizeCategoryColor(cat.value?.color))
 const showCat = computed(() => !props.isSub && props.showCategory && Boolean(cat.value))
