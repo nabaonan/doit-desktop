@@ -282,11 +282,11 @@ export const useTaskStore = defineStore('tasks', () => {
     touch()
   }
 
-  /** 只改当前顶级任务，不级联子任务。 */
   /**
    * 设置顶级任务的分类。子任务分类永远跟随父任务（子任务编辑不提供分类项），
    * 所以这里必须递归同步全部子任务的 category，否则会出现「父任务蓝色、子任务默认绿」的错位，
    * 且子任务分类会作为脏数据被写进快照同步到其它端。
+   * 传空串表示「无分类」：清空父任务与全部子任务的分类，任务仍归入「全部」视图。
    */
   function setCategory(uid: string, name: string): void {
     const node = mutableNode(uid)

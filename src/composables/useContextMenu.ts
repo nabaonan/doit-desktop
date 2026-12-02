@@ -1,5 +1,6 @@
 import { computed, nextTick, ref } from 'vue'
 import { PRIORITY_OPTIONS } from '@/constants/tokens'
+import { DEFAULT_CATEGORY_COLOR, normalizeCategoryColor } from '@/domain/color'
 import { useTaskStore } from '@/stores/tasks'
 import type { TaskNode } from '@/domain/types'
 import type { MenuItem } from '@/components/ui/types'
@@ -25,9 +26,14 @@ export function useContextMenu(getNode: () => TaskNode | null) {
     }
     const cat: MenuItem = {
       key: 'cat', label: '改分类', icon: 'folder',
-      children: tasks.visibleCategories.map((c) => ({
-        key: c.name, label: c.name, color: c.color, current: node.category === c.name,
-      })),
+      children: [
+        // 「无分类」：清空分类（category = ''），圆点用默认主题色。
+        // 无分类任务仍归入「全部」视图（showInToday 在 filter==='all' 时不过滤分类）。
+        { key: '', label: '无分类', color: DEFAULT_CATEGORY_COLOR, current: !node.category },
+        ...tasks.visibleCategories.map((c) => ({
+          key: c.name, label: c.name, color: normalizeCategoryColor(c.color), current: node.category === c.name,
+        })),
+      ],
     }
     return [
       { key: 'edit', label: '编辑', icon: 'pencil' },
